@@ -7,7 +7,8 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#1a2e1f;color:#fff;font-family:Arial;min-height:100vh;padding-bottom:40px}
+body{margin:0;background:#021a0d url('loki.jpg') no-repeat center center fixed;background-size:cover;color:#fff;font-family:Arial;min-height:100vh;padding-bottom:40px}
+body::before{content:'';position:fixed;inset:0;background:rgba(0,0,0,0.62);z-index:-1}
 header{position:sticky;top:0;z-index:50;background:rgba(20,35,22,0.9);backdrop-filter:blur(10px);padding:12px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2d4a32}
 .logo{font-size:26px;font-weight:900;letter-spacing:4px}
 .logo span{color:#a4ff00;text-shadow:0 0 20px #a4ff00}
@@ -102,6 +103,7 @@ button{padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:bo
 <button class="btn-white" onclick="searchGoogle()">🔍 بحث في جوجل</button>
 </div>
 <div id="result" class="result"></div>
+<div id="resultBox" style="display:none;margin-top:12px;background:#111;border:1px solid #333;border-radius:12px;padding:10px"></div>
 <div class="google-box">مربوط بجوجل 🔗 - بحث جوجل + Gemini + تسجيل دخول بجوجل<br><span id="userInfo">ما مسجل دخول</span></div>
 <label>📅 تاريخ النزول</label>
 <input type="date" id="date">
@@ -123,16 +125,17 @@ button{padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:bo
 <p style="color:#aaa;font-size:13px">فريق LOKI</p>
 <div class="dev-card">
 <div style="font-size:40px">👑</div>
-<b style="font-size:18px">المطور الرئيسي</b>
+<div style="font-size:22px;font-weight:900;letter-spacing:1px;line-height:1.4">𝑶𝑴𝑨𝑹 𝑲𝑯𝑳𝑨𝑭 𝑨𝑳𝑳𝑨𝑯</div>
+<b style="font-size:16px">المطور الرئيسي</b>
 <p style="color:#aaa;font-size:13px">تصميم وتطوير LOKI من الصفر</p>
-<p style="color:#fff;font-size:16px;direction:ltr">📱 0998925910</p>
+<p style="color:#fff;font-size:16px;direction:ltr">📱 +249998925910</p>
 <a class="wa-btn" href="https://wa.me/249998925910?text=مرحبا،%20أريد%20الاستفسار%20عن%20تطبيق%20LOKI" target="_blank">💬 تواصل واتساب</a>
 </div>
 <button class="btn-ghost" onclick="closeDev()">إغلاق ✕</button>
 </div></div>
 <div class="toast" id="toast"></div>
 <script>
-const GEMINI_KEY = 'AQ.Ab8RN6JcLjlMfuBnb6HTQq-zbkHZLi7wNuocdNtH2ZFwV8Y-VQ';
+const GEMINI_KEY = 'ضع_مفتاح_Gemini_هنا';
 const GOOGLE_CLIENT_ID = 'ضع_Client_ID_بتاع_جوجل_هنا';
 let items = [];
 try{ items = JSON.parse(localStorage.getItem('loki') || '[]'); if(!Array.isArray(items)) items=[]; }catch(e){ items=[]; }
@@ -182,7 +185,7 @@ function pick(t){ document.getElementById('name').value=t; document.getElementBy
 async function searchWithGemini(){
   let q=document.getElementById('name').value.trim(); let type=document.getElementById('type').value;
   if(!q) return alert('اكتب الاسم أولا');
-  if(!GEMINI_KEY || GEMINI_KEY==='ضع_مفتاح_Gemini_هنا') return alert('لسه ما ختيت مفتاح Gemini! افتح الكود وبدل ضع_مفتاح_Gemini_هنا');
+  if(!GEMINI_KEY || GEMINI_KEY.includes('ضع_')) return alert('لسه ما ختيت مفتاح Gemini الصح! افتح aistudio.google.com وجيب مفتاح ببدأ بـ AIza');
   document.getElementById('suggest').style.display='none';
   let box=document.getElementById('result'); box.style.display='block'; box.innerHTML='✨ Gemini بيفكر...';
   try{
@@ -193,17 +196,18 @@ async function searchWithGemini(){
     if(!info.found||!info.date) throw new Error('not found');
     document.getElementById('date').value=info.date; currentDesc=info.description||''; currentPoster=await getThumb(info.title||q);
     let img=currentPoster?'<img src="'+esc(currentPoster)+'" onerror="this.style.display=\'none\'">':'';
-    box.innerHTML=img+'✨ <b>Gemini قال:</b><br><b>'+esc(info.title)+'</b><br>موعد النزول: <b style="color:#a4ff00">'+info.date+'</b><br><div style="font-size:13px;color:#ddd;margin-top:8px">'+esc(currentDesc)+'</div><br><a href="https://www.google.com/search?q='+encodeURIComponent(q+' '+type+' release date')+'" target="_blank" style="color:#a4ff00">🔗 شوف في جوجل</a>';
+    box.innerHTML=img+'✨ <b>Gemini قال:</b><br><b>'+esc(info.title)+'</b><br>موعد النزول: <b style="color:#a4ff00">'+info.date+'</b><br><div style="font-size:13px;color:#ddd;margin-top:8px">'+esc(currentDesc)+'</div>';
   }catch(e){ box.innerHTML='❌ Gemini ما لقاه. جرب بحث جوجل.'; }
 }
 async function searchGoogle(){
   let q=document.getElementById('name').value.trim();
   if(!q) return alert('اكتب الاسم أولا');
-  let box=document.getElementById('result'); box.style.display='block'; box.innerHTML='🔍 جاري البحث في جوجل...';
-  window.open('https://www.google.com/search?q='+encodeURIComponent(q+' '+document.getElementById('type').value+' release date'), '_blank');
+  let box=document.getElementById('resultBox'); box.style.display='block';
+  box.innerHTML='<b>🔍 نتيجة البحث عن: '+esc(q)+'</b><br><iframe src="https://www.google.com/search?igu=1&q='+encodeURIComponent(q+' '+document.getElementById('type').value+' release date')+'" style="width:100%;height:450px;border:none;border-radius:12px;background:#fff;margin-top:10px"></iframe><button onclick="document.getElementById(\'resultBox\').style.display=\'none\'" style="width:100%;margin-top:10px;background:#a4ff00;color:#000">إغلاق ✕</button>';
+  box.scrollIntoView({behavior:'smooth'});
   try{
     let s=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&format=json&origin=*').then(r=>r.json());
-    if(!s.query.search.length) throw new Error('not found');
+    if(!s.query.search.length) return;
     let title=s.query.search[0].title;
     let page=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&explaintext=1&titles='+encodeURIComponent(title)+'&pithumbsize=500&format=json&origin=*').then(r=>r.json());
     let pg=Object.values(page.query.pages)[0]; let text=pg.extract||'';
@@ -212,19 +216,19 @@ async function searchGoogle(){
     let m1=text.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/);
     let m2=text.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/);
     let d=null; if(m1) d=new Date(m1[3],months[m1[1]],m1[2]); else if(m2) d=new Date(m2[3],months[m2[2]],m2[1]);
-    if(!d) throw new Error('no date');
+    if(!d) return;
     let iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     document.getElementById('date').value=iso;
-    let img=currentPoster?'<img src="'+esc(currentPoster)+'">':'';
-    box.innerHTML=img+'✅ من جوجل: <b>'+esc(title)+'</b><br>موعد النزول: <b style="color:#a4ff00">'+iso+'</b>';
-  }catch(e){ box.innerHTML='❌ ما لقينا التاريخ. فتحنا ليك بحث جوجل، شوف التاريخ واكتبه يدويا.'; }
+    document.getElementById('result').style.display='block';
+    document.getElementById('result').innerHTML='✅ من جوجل: <b>'+esc(title)+'</b><br>موعد النزول: <b style="color:#a4ff00">'+iso+'</b>';
+  }catch(e){}
 }
 function addItem(){
   let n=document.getElementById('name').value.trim(); let d=document.getElementById('date').value;
   if(!n) return alert('اكتب الاسم أولا'); if(!d) return alert('ابحث أولا أو اختر التاريخ');
   items.unshift({name:n, type:document.getElementById('type').value, date:d, poster:currentPoster, desc:currentDesc, pri:document.getElementById('priority').value});
   try{ localStorage.setItem('loki', JSON.stringify(items)); }catch(e){}
-  document.getElementById('name').value=''; document.getElementById('result').style.display='none'; currentPoster=''; currentDesc=''; render(); toast('تمت الإضافة لـ LOKI ✅');
+  document.getElementById('name').value=''; document.getElementById('result').style.display='none'; document.getElementById('resultBox').style.display='none'; currentPoster=''; currentDesc=''; render(); toast('تمت الإضافة لـ LOKI ✅');
 }
 function del(i){ items.splice(i,1); try{ localStorage.setItem('loki', JSON.stringify(items)); }catch(e){} render(); }
 function shareItem(i){
@@ -233,7 +237,9 @@ function shareItem(i){
 }
 function setFilter(f,btn){ currentFilter=f; document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); render(); }
 function getParts(target){
-  let now=new Date(); let end=new Date(target+'T00:00:00'); if(end<=now) return null;
+  let now=new Date();
+  let end=new Date(target+'T23:59:59-05:00');
+  if(end<=now) return null;
   let months=(end.getFullYear()-now.getFullYear())*12+(end.getMonth()-now.getMonth());
   let temp=new Date(now); temp.setMonth(temp.getMonth()+months);
   if(temp>end){ months--; temp=new Date(now); temp.setMonth(temp.getMonth()+months); }
@@ -258,10 +264,11 @@ function render(){
     let c=!p?'<div class="released">✅ نزل الآن!</div>':`<div class="countdown"><div class="cbox"><b>${pad(p.months)}</b><span>شهور</span></div><div class="colon">:</div><div class="cbox"><b class="green">${pad(p.days)}</b><span>أيام</span></div><div class="colon">:</div><div class="cbox"><b>${pad(p.hours)}</b><span>ساعات</span></div><div class="colon">:</div><div class="cbox"><b>${pad(p.mins)}</b><span>دقائق</span></div><div class="colon">:</div><div class="cbox"><b>${pad(p.secs)}</b><span>ثواني</span></div></div>`;
     let poster=it.poster?'<img src="'+esc(it.poster)+'" onerror="this.style.display=\'none\'">':'<div style="width:90px;height:125px;background:#222;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px">🎬</div>';
     let desc=it.desc?'<div class="ai-desc">✨ '+esc(it.desc)+'</div>':'';
-    html+='<div class="card-item"><div class="card-top">'+poster+'<div><span class="badge">'+esc(it.type)+'</span><span class="badge" style="background:#1a2e1f;color:#a4ff00">'+esc(it.pri||'عادي')+'</span><h3>'+esc(it.name)+'</h3><p>📅 موعد النزول: '+esc(it.date)+'</p><a href="https://www.google.com/search?q='+encodeURIComponent(it.name+' release date')+'" target="_blank" style="color:#a4ff00;font-size:12px">🔍 شوف في جوجل</a></div></div>'+desc+c+'<div class="card-actions"><button class="share" onclick="shareItem('+idx+')">🔗 مشاركة</button><button class="del" onclick="del('+idx+')">حذف</button></div></div>';
+    html+='<div class="card-item"><div class="card-top">'+poster+'<div><span class="badge">'+esc(it.type)+'</span><span class="badge" style="background:#1a2e1f;color:#a4ff00">'+esc(it.pri||'عادي')+'</span><h3>'+esc(it.name)+'</h3><p>📅 موعد النزول: '+esc(it.date)+'</p><button onclick="searchGoogleFromCard(\''+esc(it.name)+'\')" style="background:none;color:#a4ff00;font-size:12px;padding:0;text-align:right">🔍 شوف في جوجل</button></div></div>'+desc+c+'<div class="card-actions"><button class="share" onclick="shareItem('+idx+')">🔗 مشاركة</button><button class="del" onclick="del('+idx+')">حذف</button></div></div>';
   });
   document.getElementById('list').innerHTML=html||'<div class="empty"><span>👑</span><p>لسه ما تابعت أي حاجة<br>اكتب اسم فيلم أو لعبة فوق وابدأ</p></div>';
 }
+function searchGoogleFromCard(name){ document.getElementById('name').value=name; document.getElementById('name').scrollIntoView({behavior:'smooth'}); searchGoogle(); }
 render(); setInterval(render,1000);
 </script>
 </body>
