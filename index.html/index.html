@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOKI</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1a2e1f;color:#fff;font-family:Arial;min-height:100vh;padding-bottom:40px}
+header{position:sticky;top:0;z-index:50;background:rgba(20,35,22,0.9);backdrop-filter:blur(10px);padding:12px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2d4a32}
+.logo{font-size:26px;font-weight:900;letter-spacing:4px}
+.logo span{color:#a4ff00;text-shadow:0 0 20px #a4ff00}
+.dev-btn{background:#111;color:#a4ff00;border:1px solid #a4ff00;padding:8px 14px;border-radius:20px;font-size:13px;cursor:pointer}
+.google-btn{background:#fff;color:#000;border:none;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:bold;cursor:pointer}
+.hero{position:relative;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#2d4a32 url('loki.jpg') center/cover no-repeat}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(0,0,0,0.2) 60%,#1a2e1f 100%)}
+.hero-content{position:relative;z-index:2;padding:20px 15px 15px;text-align:center}
+.hero h1{font-size:44px;margin:0;letter-spacing:6px;text-shadow:0 0 30px #000}
+.hero h1 span{color:#a4ff00}
+.hero p{color:#ddd;font-size:14px;margin:8px 0}
+.stats{display:flex;justify-content:center;gap:10px;margin:12px 0}
+.stat{background:rgba(0,0,0,0.55);border:1px solid #3a5a40;border-radius:15px;padding:10px 14px;min-width:90px}
+.stat b{font-size:20px;color:#a4ff00;display:block}
+.stat span{font-size:11px;color:#ccc}
+.ai-pill{display:inline-block;background:linear-gradient(90deg,#4285F4,#9b72cb,#d96570);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold}
+.search-box{background:#0f1f13;border:1px solid #2d4a32;border-radius:20px;padding:16px;margin:15px}
+label{font-size:12px;color:#aaa}
+input,select{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #2d4a32;background:#1a2e1f;color:#fff;font-size:16px;outline:none}
+input:focus{border-color:#a4ff00}
+.suggest{background:#222;border-radius:12px;overflow:hidden;display:none;margin-top:2px;border:1px solid #444}
+.suggest div{padding:12px;border-bottom:1px solid #333;cursor:pointer;display:flex;gap:10px;align-items:center}
+.suggest img{width:40px;height:55px;object-fit:cover;border-radius:6px;background:#333}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+button{padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:bold;cursor:pointer}
+.btn-green{background:#a4ff00;color:#000}
+.btn-ai{background:linear-gradient(90deg,#4285F4,#9b72cb);color:#fff}
+.btn-white{background:#fff;color:#000}
+.btn-ghost{background:#222;color:#fff}
+.result{background:#0f2a12;border:1px solid #a4ff00;padding:12px;border-radius:12px;margin-top:10px;display:none;text-align:center}
+.result img{width:120px;height:170px;object-fit:cover;border-radius:10px;margin:8px auto;display:block}
+.google-box{background:#111;border:1px solid #333;border-radius:12px;padding:10px;margin-top:10px;font-size:12px;color:#aaa;text-align:center}
+.filters{display:flex;gap:8px;padding:0 15px;overflow-x:auto;scrollbar-width:none}
+.filters button{white-space:nowrap;width:auto;padding:9px 16px;background:#0f1f13;border:1px solid #2d4a32;color:#aaa;font-size:13px}
+.filters button.active{background:#a4ff00;color:#000;border-color:#a4ff00}
+.grid{padding:15px;display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:600px){.grid{grid-template-columns:1fr 1fr}}
+.card-item{background:linear-gradient(180deg,#16281a,#0a150c);border:1px solid #2d4a32;border-radius:20px;overflow:hidden}
+.card-top{display:flex;gap:12px;padding:14px}
+.card-top img{width:90px;height:125px;object-fit:cover;border-radius:12px;background:#222;flex-shrink:0}
+.card-top h3{margin:0;font-size:17px}
+.card-top p{color:#aaa;font-size:12px;margin:6px 0}
+.badge{display:inline-block;font-size:11px;padding:4px 10px;border-radius:20px;background:#222;margin-left:5px}
+.ai-desc{background:#1a1a2e;border:1px solid #333;padding:10px;border-radius:10px;font-size:12.5px;color:#ddd;line-height:1.6;margin:0 14px}
+.countdown{display:flex;justify-content:center;gap:6px;margin:14px 0;direction:ltr}
+.cbox{background:#000;border:1px solid #2d4a32;border-radius:12px;padding:8px 0;width:58px;text-align:center}
+.cbox b{font-size:20px;display:block}
+.cbox b.green{color:#a4ff00;text-shadow:0 0 10px #a4ff00}
+.cbox span{font-size:10px;color:#aaa}
+.colon{font-size:20px;font-weight:bold;align-self:center;color:#555}
+.released{color:#00ff88;font-weight:bold;font-size:18px;margin:12px;text-align:center}
+.card-actions{display:flex;gap:8px;padding:14px}
+.card-actions button{padding:10px;font-size:13px}
+.del{background:#2a1212;color:#ff5555;border:1px solid #442222}
+.share{background:#111;color:#fff;border:1px solid #333}
+.empty{text-align:center;color:#888;padding:40px 15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.9);display:none;justify-content:center;align-items:center;z-index:999;padding:20px}
+.modal-box{background:#0f1f13;border:1px solid #a4ff00;border-radius:25px;padding:22px;width:100%;max-width:360px;text-align:center}
+.dev-card{background:#1a2e1f;padding:16px;border-radius:16px;margin:12px 0}
+.wa-btn{display:block;background:#25D366;color:#fff;text-decoration:none;padding:13px;border-radius:12px;font-weight:bold;margin-top:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#a4ff00;color:#000;padding:10px 18px;border-radius:20px;font-weight:bold;display:none;z-index:1000;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">L<span>O</span>KI</div>
+<div style="display:flex;gap:8px">
+<button class="google-btn" onclick="loginGoogle()">G تسجيل بجوجل</button>
+<button class="dev-btn" onclick="openDev()">👨‍💻 المطورين</button>
+</div>
+</header>
+<div class="hero"><div class="hero-content">
+<span class="ai-pill">✨ مدعوم بـ Google + Gemini</span>
+<h1>L<span>O</span>KI</h1>
+<p>إله الوقت... اعرف متين حتنزل أفلامك وألعابك بالثانية</p>
+<div class="stats">
+<div class="stat"><b id="totalCount">0</b><span>بتتابعه</span></div>
+<div class="stat"><b id="soonCount">0</b><span>قريب شديد</span></div>
+<div class="stat"><b id="releasedCount">0</b><span>نزل خلاص</span></div>
+</div></div></div>
+<div class="search-box">
+<label>🔍 اسم الفيلم أو اللعبة</label>
+<input id="name" placeholder="مثال: GTA 6 - Loki Season 3" autocomplete="off">
+<div id="suggest" class="suggest"></div>
+<div class="row">
+<select id="type" style="flex:1"><option value="فيلم">🎬 فيلم</option><option value="لعبة">🎮 لعبة</option><option value="مسلسل">📺 مسلسل</option><option value="أنمي">🍥 أنمي</option></select>
+<select id="priority" style="flex:1"><option value="عادي">⭐ عادي</option><option value="مهم">🔥 مهم</option><option value="منتظره شديد">💎 منتظره شديد</option></select>
+</div>
+<div class="row">
+<button class="btn-ai" onclick="searchWithGemini()">✨ اسأل Gemini</button>
+<button class="btn-white" onclick="searchGoogle()">🔍 بحث في جوجل</button>
+</div>
+<div id="result" class="result"></div>
+<div class="google-box">مربوط بجوجل 🔗 - بحث جوجل + Gemini + تسجيل دخول بجوجل<br><span id="userInfo">ما مسجل دخول</span></div>
+<label>📅 تاريخ النزول</label>
+<input type="date" id="date">
+<button class="btn-green" onclick="addItem()">+ إضافة للمتابعة 🚀</button>
+</div>
+<div class="filters">
+<button class="active" onclick="setFilter('الكل',this)">الكل</button>
+<button onclick="setFilter('فيلم',this)">🎬 أفلام</button>
+<button onclick="setFilter('لعبة',this)">🎮 ألعاب</button>
+<button onclick="setFilter('مسلسل',this)">📺 مسلسلات</button>
+<button onclick="setFilter('أنمي',this)">🍥 أنمي</button>
+<button onclick="setFilter('قريب',this)">🔥 قريب</button>
+<button onclick="setFilter('نزل',this)">✅ نزل</button>
+</div>
+<div class="grid" id="list"></div>
+<div id="devModal" class="modal" onclick="if(event.target==this) closeDev()">
+<div class="modal-box">
+<h2 style="color:#a4ff00;margin:0">👨‍💻 المطورين</h2>
+<p style="color:#aaa;font-size:13px">فريق LOKI</p>
+<div class="dev-card">
+<div style="font-size:40px">👑</div>
+<b style="font-size:18px">المطور الرئيسي</b>
+<p style="color:#aaa;font-size:13px">تصميم وتطوير LOKI من الصفر</p>
+<p style="color:#fff;font-size:16px;direction:ltr">📱 0998925910</p>
+<a class="wa-btn" href="https://wa.me/249998925910?text=مرحبا،%20أريد%20الاستفسار%20عن%20تطبيق%20LOKI" target="_blank">💬 تواصل واتساب</a>
+</div>
+<button class="btn-ghost" onclick="closeDev()">إغلاق ✕</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const GEMINI_KEY = 'ضع_مفتاح_Gemini_هنا';
+const GOOGLE_CLIENT_ID = 'ضع_Client_ID_بتاع_جوجل_هنا';
+let items = [];
+try{ items = JSON.parse(localStorage.getItem('loki') || '[]'); if(!Array.isArray(items)) items=[]; }catch(e){ items=[]; }
+let currentPoster=''; let currentDesc=''; let currentFilter='الكل'; let timer=null; let suggestTitles=[];
+function openDev(){ document.getElementById('devModal').style.display='flex'; }
+function closeDev(){ document.getElementById('devModal').style.display='none'; }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(t){ let el=document.getElementById('toast'); el.innerText=t; el.style.display='block'; setTimeout(()=>el.style.display='none',2000); }
+function loginGoogle(){
+  if(!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.includes('ضع_')){
+    let name = prompt('اكتب اسمك للتسجيل في LOKI:');
+    if(name){ localStorage.setItem('loki_user', name); document.getElementById('userInfo').innerText='مرحباً، '+name+' 👋 - مسجل دخول'; toast('أهلاً بيك يا '+name); }
+    return;
+  }
+  try{
+    google.accounts.id.initialize({client_id: GOOGLE_CLIENT_ID, callback: (res)=>{
+      let payload = JSON.parse(atob(res.credential.split('.')[1]));
+      localStorage.setItem('loki_user', payload.name);
+      document.getElementById('userInfo').innerText='مرحباً، '+payload.name+' 👋 - مسجل بجوجل';
+      toast('تم تسجيل الدخول بجوجل ✅');
+    }});
+    google.accounts.id.prompt();
+  }catch(e){ toast('افتح من المتصفح لتسجيل جوجل'); }
+}
+let savedUser = localStorage.getItem('loki_user');
+if(savedUser) document.getElementById('userInfo').innerText='مرحباً، '+savedUser+' 👋';
+async function getThumb(title){
+  try{ let r=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&titles='+encodeURIComponent(title)+'&pithumbsize=500&format=json&origin=*').then(x=>x.json()); let p=Object.values(r.query.pages)[0]; return p&&p.thumbnail?p.thumbnail.source:''; }catch(e){ return ''; }
+}
+document.getElementById('name').addEventListener('input', function(){ showSuggest(this.value); });
+async function showSuggest(q){
+  let box=document.getElementById('suggest');
+  if(q.trim().length<2){ box.style.display='none'; return; }
+  clearTimeout(timer);
+  timer=setTimeout(async()=>{
+    try{
+      let r=await fetch('https://en.wikipedia.org/w/api.php?action=opensearch&search='+encodeURIComponent(q)+'&limit=6&namespace=0&format=json&origin=*').then(x=>x.json());
+      let titles=r[1]||[]; if(!titles.length){ box.style.display='none'; return; }
+      suggestTitles=titles;
+      box.innerHTML=titles.map((t,i)=>'<div data-i="'+i+'"><span>🔍 '+esc(t)+'</span></div>').join('');
+      box.style.display='block';
+      box.querySelectorAll('div').forEach(d=>{ d.onclick=()=>{ pick(suggestTitles[Number(d.dataset.i)]); }; });
+    }catch(e){ box.style.display='none'; }
+  },250);
+}
+function pick(t){ document.getElementById('name').value=t; document.getElementById('suggest').style.display='none'; searchWithGemini(); }
+async function searchWithGemini(){
+  let q=document.getElementById('name').value.trim(); let type=document.getElementById('type').value;
+  if(!q) return alert('اكتب الاسم أولا');
+  if(!GEMINI_KEY || GEMINI_KEY==='ضع_مفتاح_Gemini_هنا') return alert('لسه ما ختيت مفتاح Gemini! افتح الكود وبدل ضع_مفتاح_Gemini_هنا');
+  document.getElementById('suggest').style.display='none';
+  let box=document.getElementById('result'); box.style.display='block'; box.innerHTML='✨ Gemini بيفكر...';
+  try{
+    let prompt=`أنت خبير أفلام وألعاب. معلومات عن ${type} اسمه: ${q}. الرد JSON فقط: {"title":"الاسم الرسمي بالإنجليزية","date":"YYYY-MM-DD","description":"وصف قصير بالعربية في سطرين","found":true} لو ما لقيته {"found":false}`;
+    let res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+GEMINI_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    let data=await res.json(); let text=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    let info=JSON.parse(text.replace(/```json|```/g,'').trim());
+    if(!info.found||!info.date) throw new Error('not found');
+    document.getElementById('date').value=info.date; currentDesc=info.description||''; currentPoster=await getThumb(info.title||q);
+    let img=currentPoster?'<img src="'+esc(currentPoster)+'" onerror="this.style.display=\'none\'">':'';
+    box.innerHTML=img+'✨ <b>Gemini قال:</b><br><b>'+esc(info.title)+'</b><br>موعد النزول: <b style="color:#a4ff00">'+info.date+'</b><br><div style="font-size:13px;color:#ddd;margin-top:8px">'+esc(currentDesc)+'</div><br><a href="https://www.google.com/search?q='+encodeURIComponent(q+' '+type+' release date')+'" target="_blank" style="color:#a4ff00">🔗 شوف في جوجل</a>';
+  }catch(e){ box.innerHTML='❌ Gemini ما لقاه. جرب بحث جوجل.'; }
+}
+async function searchGoogle(){
+  let q=document.getElementById('name').value.trim();
+  if(!q) return alert('اكتب الاسم أولا');
+  let box=document.getElementById('result'); box.style.display='block'; box.innerHTML='🔍 جاري البحث في جوجل...';
+  window.open('https://www.google.com/search?q='+encodeURIComponent(q+' '+document.getElementById('type').value+' release date'), '_blank');
+  try{
+    let s=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q)+'&format=json&origin=*').then(r=>r.json());
+    if(!s.query.search.length) throw new Error('not found');
+    let title=s.query.search[0].title;
+    let page=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts|pageimages&explaintext=1&titles='+encodeURIComponent(title)+'&pithumbsize=500&format=json&origin=*').then(r=>r.json());
+    let pg=Object.values(page.query.pages)[0]; let text=pg.extract||'';
+    currentPoster=pg.thumbnail?pg.thumbnail.source:''; currentDesc='';
+    let months={January:0,February:1,March:2,April:3,May:4,June:5,July:6,August:7,September:8,October:9,November:10,December:11};
+    let m1=text.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/);
+    let m2=text.match(/(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})/);
+    let d=null; if(m1) d=new Date(m1[3],months[m1[1]],m1[2]); else if(m2) d=new Date(m2[3],months[m2[2]],m2[1]);
+    if(!d) throw new Error('no date');
+    let iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    document.getElementById('date').value=iso;
+    let img=currentPoster?'<img src="'+esc(currentPoster)+'">':'';
+    box.innerHTML=img+'✅ من جوجل: <b>'+esc(title)+'</b><br>موعد النزول: <b style="color:#a4ff00">'+iso+'</b>';
+  }catch(e){ box.innerHTML='❌ ما لقينا التاريخ. فتحنا ليك بحث جوجل، شوف التاريخ واكتبه يدويا.'; }
+}
+function addItem(){
+  let n=document.getElementById('name').value.trim(); let d=document.getElementById('date').value;
+  if(!n) return alert('اكتب الاسم أولا'); if(!d) return alert('ابحث أولا أو اختر التاريخ');
+  items.unshift({name:n, type:document.getElementById('type').value, date:d, poster:currentPoster, desc:currentDesc, pri:document.getElementById('priority').value});
+  try{ localStorage.setItem('loki', JSON.stringify(items)); }catch(e){}
+  document.getElementById('name').value=''; document.getElementById('result').style.display='none'; currentPoster=''; currentDesc=''; render(); toast('تمت الإضافة لـ LOKI ✅');
+}
+function del(i){ items.splice(i,1); try{ localStorage.setItem('loki', JSON.stringify(items)); }catch(e){} render(); }
+function shareItem(i){
+  let it=items[i]; let txt='🔥 في LOKI: '+it.name+' حينزل يوم '+it.date+' - تابع معاي!';
+  if(navigator.share){ navigator.share({text:txt}); } else { navigator.clipboard.writeText(txt); toast('تم النسخ!'); }
+}
+function setFilter(f,btn){ currentFilter=f; document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); render(); }
+function getParts(target){
+  let now=new Date(); let end=new Date(target+'T00:00:00'); if(end<=now) return null;
+  let months=(end.getFullYear()-now.getFullYear())*12+(end.getMonth()-now.getMonth());
+  let temp=new Date(now); temp.setMonth(temp.getMonth()+months);
+  if(temp>end){ months--; temp=new Date(now); temp.setMonth(temp.getMonth()+months); }
+  let diff=end-temp; let days=Math.floor(diff/(24*3600*1000)); let sec=Math.floor((diff-days*24*3600*1000)/1000);
+  let hours=Math.floor(sec/3600); sec-=hours*3600; let mins=Math.floor(sec/60); let secs=sec-mins*60;
+  return {months,days,hours,mins,secs};
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+function render(){
+  let filtered=items.filter(it=>{
+    if(currentFilter==='الكل') return true;
+    if(currentFilter==='قريب'){ let p=getParts(it.date); return p && p.months===0 && p.days<30; }
+    if(currentFilter==='نزل'){ return !getParts(it.date); }
+    return it.type===currentFilter;
+  });
+  document.getElementById('totalCount').innerText=items.length;
+  document.getElementById('soonCount').innerText=items.filter(it=>{let p=getParts(it.date); return p&&p.months===0&&p.days<30;}).length;
+  document.getElementById('releasedCount').innerText=items.filter(it=>!getParts(it.date)).length;
+  let html='';
+  filtered.forEach((it)=>{
+    let idx=items.indexOf(it); let p=getParts(it.date);
+    let c=!p?'<div class="released">✅ نزل الآن!</div>':`<div class="countdown"><div class="cbox"><b>${pad(p.months)}</b><span>شهور</span></div><div class="colon">:</div><div class="cbox"><b class="green">${pad(p.days)}</b><span>أيام</span></div><div class="colon">:</div><div class="cbox"><b>${pad(p.hours)}</b><span>ساعات</span></div><div class="colon">:</div><div class="cbox"><b>${pad(p.mins)}</b><span>دقائق</span></div><div class="colon">:</div><div class="cbox"><b>${pad(p.secs)}</b><span>ثواني</span></div></div>`;
+    let poster=it.poster?'<img src="'+esc(it.poster)+'" onerror="this.style.display=\'none\'">':'<div style="width:90px;height:125px;background:#222;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px">🎬</div>';
+    let desc=it.desc?'<div class="ai-desc">✨ '+esc(it.desc)+'</div>':'';
+    html+='<div class="card-item"><div class="card-top">'+poster+'<div><span class="badge">'+esc(it.type)+'</span><span class="badge" style="background:#1a2e1f;color:#a4ff00">'+esc(it.pri||'عادي')+'</span><h3>'+esc(it.name)+'</h3><p>📅 موعد النزول: '+esc(it.date)+'</p><a href="https://www.google.com/search?q='+encodeURIComponent(it.name+' release date')+'" target="_blank" style="color:#a4ff00;font-size:12px">🔍 شوف في جوجل</a></div></div>'+desc+c+'<div class="card-actions"><button class="share" onclick="shareItem('+idx+')">🔗 مشاركة</button><button class="del" onclick="del('+idx+')">حذف</button></div></div>';
+  });
+  document.getElementById('list').innerHTML=html||'<div class="empty"><span>👑</span><p>لسه ما تابعت أي حاجة<br>اكتب اسم فيلم أو لعبة فوق وابدأ</p></div>';
+}
+render(); setInterval(render,1000);
+</script>
+</body>
+</html>
